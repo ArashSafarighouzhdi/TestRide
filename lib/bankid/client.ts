@@ -6,23 +6,44 @@ import { resolve } from "node:path";
 
 type BankIDResponse = Record<string, unknown>;
 
+const DEFAULT_CA_PATH = "./certs/bankid-test-root-ca.pem";
+
+const fromBase64 = (name: string) => {
+  const value = process.env[name]?.replace(/\s/g, "");
+  return value ? Buffer.from(value, "base64") : null;
+};
+
+const fromFile = (path: string | undefined) =>
+  path ? readFile(resolve(process.cwd(), path)) : Promise.resolve(null);
+
+export const loadBankIDCertificates = async () => {
+  const [pfx, ca] = await Promise.all([
+    fromBase64("BANKID_PFX_BASE64") ?? fromFile(process.env.BANKID_PFX_PATH),
+    fromBase64("BANKID_CA_BASE64") ??
+      fromFile(process.env.BANKID_CA_PATH || DEFAULT_CA_PATH),
+  ]);
+
+  return { pfx, ca };
+};
+
 export const bankidRequest = async <T extends BankIDResponse>(
   endpoint: "auth" | "sign" | "collect" | "cancel",
   body: Record<string, unknown>,
 ): Promise<T> => {
   const apiUrl = process.env.BANKID_API_URL;
-  const pfxPath = process.env.BANKID_PFX_PATH;
   const passphrase = process.env.BANKID_PFX_PASSPHRASE;
-  const caPath = "./certs/bankid-test-root-ca.pem";
 
-  if (!apiUrl || !pfxPath || !passphrase) {
+  if (!apiUrl || !passphrase) {
     throw new Error("BankID environment variables are missing.");
   }
 
-  const [pfx, ca] = await Promise.all([
-    readFile(resolve(process.cwd(), pfxPath)),
-    readFile(resolve(process.cwd(), caPath)),
-  ]);
+  const { pfx, ca } = await loadBankIDCertificates();
+
+  if (!pfx || !ca) {
+    throw new Error(
+      "BankID certificates are missing. Set BANKID_PFX_BASE64 and BANKID_CA_BASE64, or BANKID_PFX_PATH.",
+    );
+  }
 
   const agent = new https.Agent({
     pfx,

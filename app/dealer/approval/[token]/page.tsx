@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/adminClient";
+import { getAppUrl } from "@/lib/appUrl";
 
 type Props = {
   params: Promise<{ token: string }>;
@@ -37,7 +38,7 @@ const DealerApprovalPage = async ({
       redirect(`/dealer/approval/${token}?decision=approve&status=email_error`);
     }
 
-    const appUrl = process.env.APP_URL?.replace(/\/$/, "");
+    const appUrl = getAppUrl();
 
     if (!appUrl || !process.env.RESEND_API_KEY) {
       redirect(`/dealer/approval/${token}?decision=approve&status=email_error`);

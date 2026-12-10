@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabase/adminClient";
 import type { Database } from "@/lib/supabase/database.types";
 import { sendEmail } from "@/lib/email/send";
+import { getAppUrl } from "@/lib/appUrl";
 import {
   customerBookingConfirmedEmail,
   customerBookingPendingEmail,
@@ -86,7 +87,7 @@ const loadBookingEmailData = async (
 };
 
 const dealerBookingUrl = (bookingId: string) => {
-  const appUrl = process.env.APP_URL?.replace(/\/$/, "");
+  const appUrl = getAppUrl();
   return appUrl ? `${appUrl}/dealer/dashboard/bookings/${bookingId}` : null;
 };
 

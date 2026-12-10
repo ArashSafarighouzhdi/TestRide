@@ -4,6 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/serverClient";
 import { createAdminClient } from "@/lib/supabase/adminClient";
+import { getAppUrl } from "@/lib/appUrl";
 import { dealerSignUpSchema } from "./schemas";
 
 const escapeHtml = (value: string) => {
@@ -148,7 +149,7 @@ export const DealerSignUp = async (formData: FormData) => {
     };
   }
 
-  const appUrl = process.env.APP_URL?.replace(/\/$/, "");
+  const appUrl = getAppUrl();
 
   if (!appUrl) {
     return {

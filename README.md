@@ -179,6 +179,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 BANKID_API_URL=
 BANKID_PFX_PATH=
 BANKID_PFX_PASSPHRASE=
+BANKID_QR_ENCRYPTION_KEY=
 BANKID_PERSONAL_NUMBER_ENCRYPTION_KEY=
 BANKID_IDENTITY_HMAC_SECRET=
 
@@ -192,6 +193,18 @@ ADMIN_EMAIL=
 ```
 
 > 🔒 `.env.local` and the BankID certificate (`certs/`) contain secrets and must never be committed.
+
+### 🚀 Deploying to Vercel
+
+The `certs/` folder is not in the repository, so on Vercel the BankID certificates are read from environment variables instead:
+
+| Variable | Value |
+| --- | --- |
+| `BANKID_PFX_BASE64` | The `.p12` client certificate, base64-encoded |
+| `BANKID_CA_BASE64` | The BankID root CA (`.pem`), base64-encoded |
+| `APP_URL` | The site address, e.g. `https://your-project.vercel.app` |
+
+Add all other variables from `.env.local` as well. If `APP_URL` is missing or still points to `localhost`, links in emails use the Vercel production address.
 
 ### 3. Run
 
