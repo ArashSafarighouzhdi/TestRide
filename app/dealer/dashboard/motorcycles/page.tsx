@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { getDealerContext } from "@/lib/dealer/context";
+import { describeOpeningHours, getOpeningHours } from "@/lib/dealer/hours";
 import { AddDealerMotorcycle } from "@/actions/dealer-motorcycle-actions";
 import ActionForm from "@/components/DealerDashboard/ActionForm";
 import AvailabilitySwitch from "@/components/DealerDashboard/AvailabilitySwitch";
@@ -21,7 +22,7 @@ const formatPrice = (value: number | null) => {
 const DealerMotorcyclesPage = async () => {
   const { supabase, dealer } = await getDealerContext();
 
-  const [dealerMotorcyclesResult, catalogueResult] = await Promise.all([
+  const [dealerMotorcyclesResult, catalogueResult, openingHours] = await Promise.all([
     supabase
       .from("dealer_motorcycles")
       .select(
@@ -34,7 +35,10 @@ const DealerMotorcyclesPage = async () => {
       .select("id, display_name, model_year, category, motorcycle_images(image_url, is_primary, sort_order)")
       .eq("status", "published")
       .order("display_name"),
+    getOpeningHours(supabase, dealer.id),
   ]);
+
+  const openingHoursText = describeOpeningHours(openingHours);
 
   if (dealerMotorcyclesResult.error) {
     throw new Error(
@@ -213,10 +217,20 @@ const DealerMotorcyclesPage = async () => {
 
               <input type="hidden" name="notice" value={2} />
 
-              <label className="flex basis-full items-center gap-2 text-sm text-[var(--heading-ink)]">
-                <input type="checkbox" name="defaultHours" defaultChecked />
-                Set opening hours Monday–Friday, 09:00–17:00 (change them on the next page)
-              </label>
+              {openingHoursText ? (
+                <label className="flex basis-full items-center gap-2 text-sm text-[var(--heading-ink)]">
+                  <input type="checkbox" name="defaultHours" defaultChecked />
+                  Use your opening hours as test ride times: {openingHoursText} (change them on the next page)
+                </label>
+              ) : (
+                <p className="basis-full text-sm text-[var(--label-ink)]">
+                  Your showroom has no opening hours yet.{" "}
+                  <Link href="/dealer/dashboard/profile" className="font-semibold text-[var(--accent-blue)]">
+                    Set them in Profile
+                  </Link>{" "}
+                  so customers can book this motorcycle.
+                </p>
+              )}
 
               <button type="submit" className={primaryButtonClass}>
                 Add motorcycle

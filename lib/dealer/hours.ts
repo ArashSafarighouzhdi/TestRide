@@ -57,6 +57,38 @@ export const getOpeningHours = async (
 export const hasOpeningHours = (hours: Record<number, DayLimit>) =>
   Object.values(hours).some(Boolean);
 
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+export const describeOpeningHours = (hours: Record<number, DayLimit>) => {
+  const groups: { from: number; to: number; start: string; end: string }[] = [];
+
+  for (const day of WEEK_ORDER) {
+    const limit = hours[day];
+    const last = groups.at(-1);
+
+    if (!limit) continue;
+
+    if (
+      last &&
+      WEEK_ORDER.indexOf(last.to) === WEEK_ORDER.indexOf(day) - 1 &&
+      last.start === limit.start &&
+      last.end === limit.end
+    ) {
+      last.to = day;
+    } else {
+      groups.push({ from: day, to: day, start: limit.start, end: limit.end });
+    }
+  }
+
+  return groups
+    .map(({ from, to, start, end }) => {
+      const days = from === to ? DAY_NAMES[from] : `${DAY_NAMES[from]}–${DAY_NAMES[to]}`;
+      return `${days} ${start}–${end}`;
+    })
+    .join(", ");
+};
+
 export const outsideOpeningHours = (
   days: DayTimes[],
   hours: Record<number, DayLimit>,
