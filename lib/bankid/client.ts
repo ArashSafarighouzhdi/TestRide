@@ -2,7 +2,6 @@ import "server-only";
 
 import https from "node:https";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 
 type BankIDResponse = Record<string, unknown>;
 
@@ -14,7 +13,7 @@ const fromBase64 = (name: string) => {
 };
 
 const fromFile = (path: string | undefined) =>
-  path ? readFile(resolve(process.cwd(), path)) : Promise.resolve(null);
+  path ? readFile(path) : Promise.resolve(null);
 
 export const loadBankIDCertificates = async () => {
   const [pfx, ca] = await Promise.all([
