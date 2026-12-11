@@ -26,6 +26,7 @@ type BookingFlowProps = {
   motorcycle: Motorcycle;
   previousAnswers?: BookingAnswers;
   dealerName?: string;
+  version?: { id: string; name: string };
 };
 
 const steps = [
@@ -44,6 +45,7 @@ const BookingFlow = ({
   motorcycle,
   previousAnswers,
   dealerName,
+  version,
 }: BookingFlowProps) => {
   const router = useRouter();
 
@@ -89,6 +91,7 @@ const BookingFlow = ({
   const bookingRequest: BookingRequestInput = {
     dealerMotorcycleId,
     availabilitySlotId: completedSteps[0]?.slotId ?? "",
+    ...(version ? { variantId: version.id } : {}),
     answers: Object.values(completedSteps).reduce(
       (answers, selection) => ({ ...answers, ...selection.answers }),
       {},
@@ -275,6 +278,11 @@ const BookingFlow = ({
               </dt>
               <dd className="font-semibold text-[var(--heading-ink)]">
                 {motorcycle.brand} {motorcycle.model}
+                {version ? (
+                  <span className="block text-xs font-semibold text-[var(--heading-ink)]">
+                    {version.name}
+                  </span>
+                ) : null}
                 {dealerName ? (
                   <span className="block text-xs font-normal text-[var(--label-ink)]">
                     {dealerName}

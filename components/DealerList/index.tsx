@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/serverClient";
 import type { Dealer } from "@/types/dealer";
 import DealerCard from "@/components/DealerCard";
+import { getOfferedVersions } from "@/lib/booking/versions";
 
 type DealerListProps = {
   motorcycleId: string;
@@ -18,7 +19,7 @@ const DealerList = async ({
   const { data: offers, error: offersError } = await supabase
     .from("dealer_motorcycles")
     .select(
-      "dealer_id, test_ride_duration_minutes, allow_customer_configuration, minimum_booking_notice_hours",
+      "id, dealer_id, test_ride_duration_minutes, allow_customer_configuration, minimum_booking_notice_hours",
     )
     .eq("motorcycle_id", motorcycleId)
     .eq("is_available_for_test_rides", true);
@@ -51,6 +52,14 @@ const DealerList = async ({
         .order("sort_order")
     : { data: [] };
   const photos = photosData ?? [];
+
+  const versions = await getOfferedVersions(
+    supabase,
+    (offers ?? []).map((offer) => offer.id),
+  );
+  const versionsByDealer = new Map(
+    (offers ?? []).map((offer) => [offer.dealer_id, versions.get(offer.id) ?? []]),
+  );
 
   const availableDealers: Dealer[] = (dealersData ?? []).map((dealer) => {
     const offer = offers?.find((item) => item.dealer_id === dealer.id);
@@ -121,6 +130,7 @@ const DealerList = async ({
           key={dealer.id}
           dealer={dealer}
           motorcycleSlug={motorcycleSlug}
+          versions={versionsByDealer.get(dealer.id) ?? []}
         />
       ))}
     </div>

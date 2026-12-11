@@ -6,6 +6,7 @@ import { adminClient } from "@/lib/supabase/adminClient";
 import type { Database } from "@/lib/supabase/database.types";
 import { sendEmail } from "@/lib/email/send";
 import { getAppUrl } from "@/lib/appUrl";
+import { withVersion } from "@/lib/booking/format";
 import {
   customerBookingConfirmedEmail,
   customerBookingPendingEmail,
@@ -61,7 +62,7 @@ const loadBookingEmailData = async (
     endsAt: booking.test_ride_ends_at,
     durationMinutes: booking.duration_minutes,
     createdAt: booking.created_at,
-    motorcycleName: text(motorcycle.display_name) ?? "Motorcycle",
+    motorcycleName: withVersion(text(motorcycle.display_name) ?? "Motorcycle", motorcycle),
     dealer: {
       name: text(dealer.name) ?? "Dealer",
       email: dealerResult.data?.email ?? text(dealer.email),

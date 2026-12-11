@@ -5,17 +5,16 @@ type BookingHeaderProps = {
   motorcycle: Motorcycle;
   step: 1 | 2;
   dealerName?: string;
+  versionName?: string;
 };
 
 const STEPS = ["Choose a dealer", "Pick a time and confirm"];
-
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 }).format(price);
 
 const BookingHeader = ({
   motorcycle,
   step,
   dealerName,
+  versionName,
 }: BookingHeaderProps) => {
   const image =
     motorcycle.images?.find((item) => item.isPrimary) ?? motorcycle.images?.[0];
@@ -71,9 +70,9 @@ const BookingHeader = ({
             </p>
             <h1 className="mt-1 text-xl leading-tight text-white sm:text-3xl">{name}</h1>
             <p className="mt-1 text-sm text-white/70">
-              {motorcycle.year} · {motorcycle.category} · from{" "}
-              {formatPrice(motorcycle.price.amount)} kr
-              {dealerName ? ` · ${dealerName}` : ""}
+              {[motorcycle.year, motorcycle.category, versionName, dealerName]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
         </div>

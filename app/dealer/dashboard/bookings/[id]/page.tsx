@@ -6,6 +6,7 @@ import {
   formatDate,
   formatDateTime,
   formatTestRideTime,
+  withVersion,
 } from "@/lib/booking/format";
 import StatusBadge from "@/components/DealerDashboard/StatusBadge";
 import Window from "@/components/DealerDashboard/Window";
@@ -205,7 +206,7 @@ const DealerBookingDetailsPage = async ({
 
           <h1 className="mt-3 text-[var(--heading-ink)]">{customerName}</h1>
           <p className="mt-1 text-[var(--label-ink)]">
-            {String(motorcycle.display_name ?? "Motorcycle")}
+            {withVersion(String(motorcycle.display_name ?? "Motorcycle"), motorcycle)}
           </p>
           <p className="font-display mt-4 text-lg text-[var(--heading-ink)]">
             {formatTestRideTime(booking.test_ride_starts_at, booking.test_ride_ends_at)}

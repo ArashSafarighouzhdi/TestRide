@@ -11,6 +11,7 @@ import {
   type BookingRequest,
 } from "@/actions/schemas";
 import { formatTestRideTime } from "@/lib/booking/format";
+import { getOfferedVersions } from "@/lib/booking/versions";
 
 export const runtime = "nodejs";
 
@@ -82,6 +83,16 @@ async function checkBookingRequest(
     return { error: "This dealer is not available for test rides." };
   }
 
+  const versions =
+    (await getOfferedVersions(supabase, [dealerMotorcycle.id])).get(dealerMotorcycle.id) ?? [];
+  const version = versions.find((item) => item.id === request.variantId);
+
+  if ((versions.length > 0 && !version) || (versions.length === 0 && request.variantId)) {
+    return {
+      error: "This version is no longer offered by the dealer. Please go back and choose again.",
+    };
+  }
+
   const { data: bookable, error: bookableError } = await supabase.rpc(
     "is_slot_bookable",
     { p_slot_id: request.availabilitySlotId },
@@ -103,7 +114,7 @@ async function checkBookingRequest(
   const visibleText = [
     "TESTRIDE motorcycle test ride booking",
     "",
-    `Motorcycle: ${motorcycleResult.data?.display_name ?? "Motorcycle"}`,
+    `Motorcycle: ${motorcycleResult.data?.display_name ?? "Motorcycle"}${version ? ` (${version.name})` : ""}`,
     `Dealer: ${[dealer.name, dealer.city].filter(Boolean).join(", ")}`,
     `Time: ${formatTestRideTime(slot.starts_at, slot.ends_at)}`,
     "",

@@ -128,6 +128,7 @@ export type BookingStepProps = {
 export type BookingRequestInput = {
   dealerMotorcycleId: string;
   availabilitySlotId: string;
+  variantId?: string;
   answers: BookingAnswers;
 };
 

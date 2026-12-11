@@ -5,6 +5,7 @@ import DealerPhotos from "./DealerPhotos";
 type DealerCardProps = {
   dealer: Dealer;
   motorcycleSlug: string;
+  versions?: { id: string; name: string }[];
 };
 
 const noticeText = (hours: number) => {
@@ -14,7 +15,7 @@ const noticeText = (hours: number) => {
   return `Book ${days} day${days === 1 ? "" : "s"} ahead`;
 };
 
-const DealerCard = ({ dealer, motorcycleSlug }: DealerCardProps) => {
+const DealerCard = ({ dealer, motorcycleSlug, versions = [] }: DealerCardProps) => {
   const bookingHref = `/motorcycles/${motorcycleSlug}/dealers/${dealer.id}/availability`;
   const { street, postcode, city } = dealer.address;
 
@@ -98,11 +99,50 @@ const DealerCard = ({ dealer, motorcycleSlug }: DealerCardProps) => {
         </span>
       </div>
 
-      <div className="mt-auto pt-5">
-        <Link href={bookingHref} className="btn-primary flex! min-h-11 w-full">
-          Choose this dealer
-        </Link>
-      </div>
+      {versions.length > 1 ? (
+        <form action={bookingHref} className="mt-auto pt-5">
+          <fieldset>
+            <legend className="text-sm font-bold text-[var(--heading-ink)]">
+              Choose a version
+            </legend>
+            <div className="mt-2 space-y-2">
+              {versions.map((version, index) => (
+                <label
+                  key={version.id}
+                  className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--value-box-bg)] px-3 py-2 text-sm font-semibold text-[var(--heading-ink)] ring-1 ring-[var(--border)] has-[:checked]:ring-2 has-[:checked]:ring-[var(--accent-blue)]"
+                >
+                  <input
+                    type="radio"
+                    name="version"
+                    value={version.id}
+                    defaultChecked={index === 0}
+                    required
+                  />
+                  {version.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button type="submit" className="btn-primary mt-4 flex! min-h-11 w-full">
+            Choose this dealer
+          </button>
+        </form>
+      ) : (
+        <div className="mt-auto pt-5">
+          {versions.length === 1 && (
+            <p className="mb-3 text-sm text-[var(--label-ink)]">
+              Version:{" "}
+              <strong className="text-[var(--heading-ink)]">{versions[0].name}</strong>
+            </p>
+          )}
+          <Link
+            href={versions.length === 1 ? `${bookingHref}?version=${versions[0].id}` : bookingHref}
+            className="btn-primary flex! min-h-11 w-full"
+          >
+            Choose this dealer
+          </Link>
+        </div>
+      )}
     </article>
   );
 };

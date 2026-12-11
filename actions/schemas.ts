@@ -45,6 +45,7 @@ const optionalText = (max: number) => z.string().trim().max(max).optional();
 export const bookingRequestSchema = z.object({
   dealerMotorcycleId: z.guid(),
   availabilitySlotId: z.guid(),
+  variantId: z.guid().optional(),
   answers: z.object({
     licenceConfirmed: z.literal(true),
     licenceCategories: optionalText(100),

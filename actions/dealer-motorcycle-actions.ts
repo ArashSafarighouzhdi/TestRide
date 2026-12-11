@@ -336,15 +336,6 @@ export const SaveVariants = async (
     });
   }
 
-  const { error: configError } = await owned.supabase
-    .from("dealer_motorcycles")
-    .update({
-      allow_customer_configuration: formData.get("allowConfiguration") === "on",
-    })
-    .eq("id", owned.dealerMotorcycle.id);
-
-  if (configError) return failed("Save configuration setting", configError);
-
   if (rows.length > 0) {
     const { error } = await owned.supabase
       .from("dealer_motorcycle_variants")

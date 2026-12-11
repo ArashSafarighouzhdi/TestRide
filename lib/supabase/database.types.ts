@@ -429,6 +429,7 @@ export type Database = {
           interested_in_purchase: string | null
           inventory_unit_id: string | null
           motorcycle_snapshot: NonNullable<Json>
+          motorcycle_variant_id: string | null
           privacy_policy_accepted_at: string
           purchase_timeframe:
             | Database["public"]["Enums"]["purchase_timeframe"]
@@ -466,6 +467,7 @@ export type Database = {
           interested_in_purchase?: string | null
           inventory_unit_id?: string | null
           motorcycle_snapshot?: NonNullable<Json>
+          motorcycle_variant_id?: string | null
           privacy_policy_accepted_at: string
           purchase_timeframe?:
             | Database["public"]["Enums"]["purchase_timeframe"]
@@ -502,6 +504,7 @@ export type Database = {
           interested_in_purchase?: string | null
           inventory_unit_id?: string | null
           motorcycle_snapshot?: NonNullable<Json>
+          motorcycle_variant_id?: string | null
           privacy_policy_accepted_at?: string
           purchase_timeframe?:
             | Database["public"]["Enums"]["purchase_timeframe"]
@@ -554,6 +557,13 @@ export type Database = {
             columns: ["inventory_unit_id"]
             isOneToOne: false
             referencedRelation: "motorcycle_inventory_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_motorcycle_variant_id_fkey"
+            columns: ["motorcycle_variant_id"]
+            isOneToOne: false
+            referencedRelation: "motorcycle_variants"
             referencedColumns: ["id"]
           },
         ]

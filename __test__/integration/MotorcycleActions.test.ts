@@ -239,7 +239,6 @@ describe("SaveVariants", () => {
         variantId: VARIANT_ID,
         [`available_${VARIANT_ID}`]: "on",
         [`price_${VARIANT_ID}`]: "99900",
-        allowConfiguration: "on",
       }),
     );
 
@@ -247,7 +246,6 @@ describe("SaveVariants", () => {
     expect(db.table("dealer_motorcycle_variants")).toEqual([
       expect.objectContaining({ variant_id: VARIANT_ID, is_available: true, dealer_price_sek: 99900 }),
     ]);
-    expect(db.table("dealer_motorcycles")[0].allow_customer_configuration).toBe(true);
   });
 
   test("refuses a negative price", async () => {

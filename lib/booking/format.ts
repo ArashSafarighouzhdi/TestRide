@@ -63,3 +63,14 @@ export const formatDayShort = (value: string) => {
     month: "short",
   }).format(new Date(value));
 };
+
+export const withVersion = (name: string, snapshot: unknown) => {
+  const version =
+    snapshot && typeof snapshot === "object" && "variant_name" in snapshot
+      ? (snapshot as { variant_name?: unknown }).variant_name
+      : null;
+
+  return typeof version === "string" && version.trim()
+    ? `${name} · ${version.trim()}`
+    : name;
+};

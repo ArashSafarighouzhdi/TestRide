@@ -115,6 +115,17 @@ describe("bookingRequestSchema", () => {
     expect(result.data?.answers.hasSpecialRequest).toBe(false);
   });
 
+  test("accepts a chosen version", () => {
+    const result = bookingRequestSchema.safeParse({ ...request, variantId: ID });
+
+    expect(result.success).toBe(true);
+    expect(result.data?.variantId).toBe(ID);
+  });
+
+  test("refuses a version that is not an id", () => {
+    expect(bookingRequestSchema.safeParse({ ...request, variantId: "A2" }).success).toBe(false);
+  });
+
   test("refuses a booking without a confirmed licence", () => {
     const result = bookingRequestSchema.safeParse({ ...request, answers: { licenceConfirmed: false } });
 

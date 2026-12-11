@@ -1,6 +1,7 @@
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/serverClient";
+import { getOfferedVersions } from "@/lib/booking/versions";
 import { findMotorcycle } from "@/lib/supabase/queries";
 import BookingFlow from "@/components/BookingFlow";
 import BookingHeader from "@/components/BookingHeader";
@@ -13,12 +14,15 @@ type AvailabilityPageProps = {
     id: string;
     dealerId: string;
   }>;
+  searchParams: Promise<{ version?: string | string[] }>;
 };
 
 const AvailabilityPage = async ({
   params,
+  searchParams,
 }: AvailabilityPageProps) => {
   const { id, dealerId } = await params;
+  const { version: versionParam } = await searchParams;
 
   const supabase = await createClient();
 
@@ -28,8 +32,10 @@ const AvailabilityPage = async ({
     notFound();
   }
 
+  const versionQuery = typeof versionParam === "string" ? `?version=${encodeURIComponent(versionParam)}` : "";
+
   if (isOldAddress) {
-    permanentRedirect(`/motorcycles/${motorcycle.slug}/dealers/${dealerId}/availability`);
+    permanentRedirect(`/motorcycles/${motorcycle.slug}/dealers/${dealerId}/availability${versionQuery}`);
   }
 
   const { data: dealerMotorcycle, error: dealerMotorcycleError } =
@@ -47,6 +53,16 @@ const AvailabilityPage = async ({
 
   if (!dealerMotorcycle) {
     notFound();
+  }
+
+  const versions =
+    (await getOfferedVersions(supabase, [dealerMotorcycle.id])).get(dealerMotorcycle.id) ?? [];
+  const version =
+    versions.find((item) => item.id === versionParam) ??
+    (versions.length === 1 ? versions[0] : undefined);
+
+  if (versions.length > 0 && !version) {
+    redirect(`/motorcycles/${motorcycle.slug}/dealers`);
   }
 
   const { data: dealer } = await supabase
@@ -105,6 +121,7 @@ const AvailabilityPage = async ({
           motorcycle={motorcycle}
           step={2}
           dealerName={dealer?.name ?? undefined}
+          versionName={version?.name}
         />
 
         <BookingFlow
@@ -114,6 +131,7 @@ const AvailabilityPage = async ({
           motorcycle={motorcycle}
           previousAnswers={previousAnswers}
           dealerName={dealer?.name ?? undefined}
+          version={version ? { id: version.id, name: version.name } : undefined}
         />
       </div>
     </main>

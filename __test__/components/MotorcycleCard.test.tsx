@@ -49,4 +49,11 @@ describe("MotorcycleCard", () => {
     expect(screen.getByText("649 cc")).toBeInTheDocument();
     expect(screen.getByText("70 kW")).toBeInTheDocument();
   });
+
+  test("does not show a price", () => {
+    render(<MotorcycleCard motorcycle={motorcycle} />);
+
+    expect(screen.queryByText(/kr/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Starting from")).not.toBeInTheDocument();
+  });
 });

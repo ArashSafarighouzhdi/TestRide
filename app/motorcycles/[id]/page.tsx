@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { findMotorcycle } from "@/lib/supabase/queries";
+import { getDealerPrices, type DealerPrices } from "@/lib/supabase/dealerPrices";
 import { dashboardThemeClass } from "@/components/DashboardTheme";
 
 type MotorcycleDetailsPageProps = {
@@ -11,6 +12,34 @@ const formatPrice = (price: number) =>
   new Intl.NumberFormat("sv-SE", {
     maximumFractionDigits: 0,
   }).format(price);
+
+const VISIBLE_DEALERS = 5;
+
+const DealerPriceItem = ({ dealer }: { dealer: DealerPrices }) => (
+  <li className="rounded-2xl bg-[var(--value-box-bg)] px-4 py-3 ring-1 ring-[var(--border)]">
+    <p className="font-bold text-[var(--heading-ink)]">
+      {dealer.name}
+      {dealer.city && (
+        <span className="font-normal text-[var(--label-ink)]"> · {dealer.city}</span>
+      )}
+    </p>
+    <ul className="mt-1.5 space-y-1">
+      {dealer.rows.map((row) => (
+        <li key={row.href + (row.label ?? "")}>
+          <Link
+            href={row.href}
+            className="flex items-center justify-between gap-3 text-sm hover:text-[var(--brand-orange)]"
+          >
+            <span className="text-[var(--label-ink)]">{row.label ?? "Price"}</span>
+            <span className="font-display text-base text-[var(--brand-orange)]">
+              {formatPrice(row.amount)} kr
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </li>
+);
 
 const MotorcycleDetailsPage = async ({
   params,
@@ -25,6 +54,13 @@ const MotorcycleDetailsPage = async ({
   if (isOldAddress) {
     permanentRedirect(`/motorcycles/${motorcycle.slug}`);
   }
+
+  const dealerPrices = await getDealerPrices(motorcycle.id, motorcycle.slug);
+  const lowerSections = [
+    motorcycle.variants?.length > 0,
+    dealerPrices.length > 0,
+    motorcycle.safetyEquipment?.length > 0,
+  ].filter(Boolean).length;
 
   const primaryImage =
     motorcycle.images?.find((image) => image.isPrimary) ??
@@ -129,7 +165,7 @@ const MotorcycleDetailsPage = async ({
                   <p className="font-display bg-gradient-to-r from-[hsl(20_100%_57%)] via-[hsl(32_100%_62%)] to-[hsl(45_100%_62%)] bg-clip-text text-3xl text-transparent">
                     {formatPrice(motorcycle.price.amount)} kr
                   </p>
-                  <p className="text-sm text-white/60">Starting price</p>
+                  <p className="text-sm text-white/60">Catalogue price, from</p>
                 </div>
                 <Link href={bookHref} className="btn-primary min-h-12 px-7! text-base!">
                   Book a Test Ride
@@ -203,20 +239,19 @@ const MotorcycleDetailsPage = async ({
           </dl>
         </section>
 
-        {(motorcycle.variants?.length > 0 || motorcycle.safetyEquipment?.length > 0) && (
+        {lowerSections > 0 && (
           <div
             className={`grid items-start gap-6 ${
-              motorcycle.variants?.length > 0 && motorcycle.safetyEquipment?.length > 0
-                ? "lg:grid-cols-2"
-                : ""
+              lowerSections > 1 ? "lg:grid-cols-2" : ""
             }`}
           >
             {motorcycle.variants?.length > 0 && (
               <section className="dt-card p-6">
                 <h2 className="text-lg text-[var(--heading-ink)]">Available versions</h2>
+                <p className="mt-1 text-sm text-[var(--label-ink)]">Catalogue prices</p>
                 <ul
                   className={`mt-4 grid gap-3 ${
-                    motorcycle.safetyEquipment?.length > 0 ? "" : "md:grid-cols-2"
+                    lowerSections > 1 ? "" : "md:grid-cols-2"
                   }`}
                 >
                   {motorcycle.variants.map((variant) => (
@@ -237,6 +272,32 @@ const MotorcycleDetailsPage = async ({
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+
+            {dealerPrices.length > 0 && (
+              <section className="dt-card p-6">
+                <h2 className="text-lg text-[var(--heading-ink)]">Dealer prices</h2>
+                <p className="mt-1 text-sm text-[var(--label-ink)]">
+                  Lowest price first. Choose a price to book a test ride with that dealer.
+                </p>
+                <ul className="mt-4 space-y-3">
+                  {dealerPrices.slice(0, VISIBLE_DEALERS).map((dealer) => (
+                    <DealerPriceItem key={dealer.dealerId} dealer={dealer} />
+                  ))}
+                </ul>
+                {dealerPrices.length > VISIBLE_DEALERS && (
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-bold text-[var(--accent-blue)]">
+                      Show all {dealerPrices.length} dealers
+                    </summary>
+                    <ul className="mt-3 space-y-3">
+                      {dealerPrices.slice(VISIBLE_DEALERS).map((dealer) => (
+                        <DealerPriceItem key={dealer.dealerId} dealer={dealer} />
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </section>
             )}
 

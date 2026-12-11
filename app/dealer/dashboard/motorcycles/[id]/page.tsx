@@ -266,17 +266,13 @@ const DealerMotorcyclePage = async ({
           <summary className="cursor-pointer list-none px-5 py-4">
             <span className="block text-base font-bold text-[var(--heading-ink)]">Versions (optional)</span>
             <span className="mt-0.5 block text-sm text-[var(--label-ink)]">
-              Let customers pick a version, e.g. an A2 licence version.
+              Tick every version you have for test rides, including the standard model.
+              If you tick none, customers book the motorcycle without choosing a version.
             </span>
           </summary>
 
           <ActionForm action={SaveVariants} className="flex flex-col gap-4 border-t border-[var(--border)] px-5 py-5">
             <input type="hidden" name="dealerMotorcycleId" value={dm.id} />
-
-            <label className="flex items-center gap-2 text-sm font-semibold text-[var(--heading-ink)]">
-              <input type="checkbox" name="allowConfiguration" defaultChecked={dm.allow_customer_configuration} />
-              Customers can choose a version when booking
-            </label>
 
             <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-2xl ring-1 ring-[var(--border)]">
               {variants.map((variant) => {

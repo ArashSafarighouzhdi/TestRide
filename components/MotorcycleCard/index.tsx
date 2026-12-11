@@ -10,10 +10,6 @@ const MotorcycleCard = ({ motorcycle }: MotorcycleCardProps) => {
     motorcycle.images?.find((image) => image.isPrimary) ??
     motorcycle.images?.[0];
 
-  const formattedPrice = new Intl.NumberFormat("sv-SE", {
-    maximumFractionDigits: 0,
-  }).format(motorcycle.price.amount);
-
   const licenceCategories =
     motorcycle.licenceRequirements?.availableCategories?.join(" / ") ||
     motorcycle.licence ||
@@ -60,15 +56,6 @@ const MotorcycleCard = ({ motorcycle }: MotorcycleCardProps) => {
         <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-[var(--label-ink)]">
           {motorcycle.description}
         </p>
-
-        <div className="mt-4">
-          <p className="text-[11px] font-medium text-[var(--label-ink)]">
-            Starting from
-          </p>
-          <p className="font-display mt-0.5 text-xl text-[var(--heading-ink)]">
-            {formattedPrice} kr
-          </p>
-        </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-[var(--value-box-bg)] p-3 ring-1 ring-[var(--border)]">
           <div>

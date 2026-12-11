@@ -2,6 +2,7 @@ import "server-only";
 
 import { adminClient } from "@/lib/supabase/adminClient";
 import { getOfferedMotorcycleIds } from "@/lib/supabase/queries";
+import { withVersion } from "@/lib/booking/format";
 
 type Row = Record<string, any>;
 
@@ -116,10 +117,12 @@ export const getCustomerBookings = async (
 
     return {
       booking,
-      name:
+      name: withVersion(
         motorcycle?.display_name ||
-        `${motorcycle?.brand || ""} ${motorcycle?.model || ""}`.trim() ||
-        "Motorcycle",
+          `${motorcycle?.brand || ""} ${motorcycle?.model || ""}`.trim() ||
+          "Motorcycle",
+        booking.motorcycle_snapshot,
+      ),
       image: motorcycle ? imageMap.get(motorcycle.id) ?? null : null,
       dealerName: dealerMap.get(booking.dealer_id)?.name ?? "",
       feedback: feedbackMap.get(booking.id) ?? null,

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getDealerContext } from "@/lib/dealer/context";
+import { withVersion } from "@/lib/booking/format";
 
 export const BOOKING_STATUSES = [
   "pending_dealer_confirmation",
@@ -83,10 +84,12 @@ export const loadDealerBookings = async (): Promise<DealerBookingRow[]> => {
       endsAt: b.test_ride_ends_at,
       createdAt: b.created_at,
       checkedInAt: b.checked_in_at,
-      motorcycleName:
+      motorcycleName: withVersion(
         typeof motorcycle.display_name === "string"
           ? motorcycle.display_name
           : "Motorcycle",
+        motorcycle,
+      ),
       customerName: customerById.get(b.customer_id)?.name || "Customer",
       customerPhone: customerById.get(b.customer_id)?.phone ?? null,
       hasSpecialRequest:

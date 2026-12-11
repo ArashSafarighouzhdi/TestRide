@@ -32,6 +32,12 @@ export const completeBookingFromVerification = async (
   );
 
   if (error) {
+    if (error.message.includes("version")) {
+      throw new BookingUnavailableError(
+        "Sorry, this version is no longer offered by the dealer. Your booking was not saved. Please choose the motorcycle again.",
+      );
+    }
+
     if (UNAVAILABLE_ERRORS.some((text) => error.message.includes(text))) {
       throw new BookingUnavailableError(
         "Sorry, this time was just booked or is no longer available. Your booking was not saved. Please choose another time.",
