@@ -4,6 +4,8 @@
 
 ![TestRide landing page on a laptop and a phone](docs/screenshots/poster.jpg)
 
+### 🌐 Live demo: [test-ride-rouge.vercel.app](https://test-ride-rouge.vercel.app/)
+
 ---
 
 ## 📝 Project Name
@@ -18,10 +20,11 @@
 
 - Login with **Swedish BankID** (QR code or BankID on the same device), with no password and no separate registration
 - Browse motorcycles, with search and filters for brand, category and licence (A1, A2, A)
-- Motorcycle pages with a photo gallery, specifications and the licence needed
+- Motorcycle pages with a photo gallery, specifications, the licence needed, the catalogue price and **every dealer's price**, lowest first
 - Choose a dealer, with the dealer's logo and showroom photos
+- **Choose a version** (e.g. an A2 licence version) when the dealer offers more than one; the version is saved with the booking
 - See only the times that are really free, inside the dealer's opening hours
-- Book in a few steps: driving licence, riding gear, contact details, riding experience and special requests
+- Book in a few steps: date and time, driving licence, riding gear, riding experience and purchase plans, and special requests
 - **Sign the booking with BankID**; the booking is saved only after the signature
 - Confirmation emails (confirmed, or waiting for the dealer when there is a special request)
 - **My Bookings**: upcoming test rides, and cancelled or declined ones
@@ -37,6 +40,8 @@
 - **Check in** on the day of the ride and **Ride done** after it, in every list and in the calendar
 - **Calendar** with a week view
 - **Motorcycles**: add motorcycles from the catalogue, set the test ride times, length, booking notice and sale price, and manage the physical bikes (Ready / In service / Not in use)
+- **Versions**: tick the versions offered for test rides (e.g. Standard and A2) and set a price for each one
+- The booked version is shown in the bookings, the booking details and the emails
 - Bookings can only be turned on when a motorcycle is ready (opening hours, a ready bike and free times)
 - **Profile**: opening hours and closed days in one form, logo and up to 6 showroom photos
 - **Reviews**: customer ratings and comments
@@ -229,7 +234,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## 🧪 Testing
 
-The project has **260 tests** in `__test__/`, written with Jest and React Testing Library:
+The project has **298 tests** in `__test__/`, written with Jest and React Testing Library:
 
 - **`unit/`** — Zod schemas, Swedish date and time formats, licence rules, BankID encryption, email templates and helpers
 - **`integration/`** — Server actions and the schedule logic, run against an in-memory database (`__test__/helpers/fakeSupabase.ts`) with the same column defaults as the real one
@@ -243,46 +248,6 @@ npm test -- --coverage      # with coverage
 ```
 
 > 🛡️ `jest.setup.ts` blocks the real Supabase clients, so no test can ever reach the production database.
-
----
-
-## ⚙️ Challenges & Solutions
-
-### Booking only after a BankID signature
-
-A booking should only exist when the customer has really signed it, and signing twice should not create two bookings.
-
-- **Solution:** The booking request and a hash of it are stored with the BankID signature. After a successful signature, one database function creates the booking; calling it again returns the same booking.
-
-### Never showing a time that cannot be booked
-
-Times must stay inside the opening hours, skip closed days, and never be booked twice.
-
-- **Solution:** Bookable times are generated 90 days ahead in Stockholm time (also across summer time changes), clamped to the opening hours. The database checks closed days, and a constraint stops two bookings on the same bike at the same time.
-
-### Only showing motorcycles that can really be booked
-
-A customer should not open a motorcycle and then find no dealer or no free time.
-
-- **Solution:** A motorcycle is shown only when an approved dealer offers it, bookings are turned on and there is at least one free time. Bookings can only be turned on when the motorcycle is ready.
-
-### Keeping each dealer's data private
-
-Dealers and customers share the same database.
-
-- **Solution:** Row Level Security policies, so a dealer only sees and changes their own motorcycles, bookings and photos, and the dealer dashboard uses the dealer's own session.
-
-### Sending emails reliably
-
-Booking emails go to both the customer and the dealer, and the email service has rate limits.
-
-- **Solution:** Emails are sent one after the other, retried once on a rate limit, and use idempotency keys so the same email is never sent twice.
-
-### Testing without touching real data
-
-Server actions read and write the database.
-
-- **Solution:** An in-memory stand-in for the Supabase client, so the real server actions run in tests, and a safety net that blocks the real clients.
 
 ---
 
