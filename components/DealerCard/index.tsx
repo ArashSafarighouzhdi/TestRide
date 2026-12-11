@@ -123,7 +123,7 @@ const DealerCard = ({ dealer, motorcycleSlug, versions = [] }: DealerCardProps) 
               ))}
             </div>
           </fieldset>
-          <button type="submit" className="btn-primary mt-4 flex! min-h-11 w-full">
+          <button type="submit" className="btn-primary mt-4 flex! min-h-11 w-full text-sm font-bold">
             Choose this dealer
           </button>
         </form>
